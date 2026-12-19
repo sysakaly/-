@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="uk" style="scroll-behavior:smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>СТО ВАН Київ — Покраска авто • Рихтовка • Ремонт ходової</title>
+<meta name="description" content="СТО ВАН у Києві (Березняки): фарбування з точним підбором кольору, рихтування, ремонт ходової. Оцінка по фото в Telegram або Viber." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] } } } };
+</script>
+<style>
+  body { background:#09090B; color:#f4f4f5; }
+  /* Acrylic glass */
+  .glass {
+    background: rgba(255,255,255,.03);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,.1);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  .glass-card { position:relative; overflow:hidden; border-radius:1.5rem; transition:border-color .4s, box-shadow .4s; }
+  .glass-card::after {
+    content:""; position:absolute; inset:0; pointer-events:none; transform:translateX(-120%);
+    background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.16) 50%, transparent 65%);
+  }
+  .glass-card.is-scan { border-color:rgba(2,132,199,.55); box-shadow:0 0 40px -12px rgba(2,132,199,.6), inset 0 1px 0 rgba(255,255,255,.2); }
+  .glass-card.is-scan::after { animation: sheen .9s ease-out forwards; }
+  @keyframes sheen { to { transform:translateX(120%); } }
+
+  /* Pill buttons */
+  .pill { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border-radius:9999px; font-weight:600; white-space:nowrap;
+          transition:transform .2s, background .2s, box-shadow .2s; -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
+  .pill:hover { transform:translateY(-1px); }
+  .pill:focus-visible { outline:2px solid #38bdf8; outline-offset:3px; }
+  .pill-tg { background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.4); color:#e0f2fe; box-shadow:0 0 28px -8px rgba(56,189,248,.65), inset 0 1px 0 rgba(255,255,255,.18); }
+  .pill-tg:hover { background:rgba(56,189,248,.2); }
+  .pill-vb { background:rgba(139,92,246,.14); border:1px solid rgba(167,139,250,.4); color:#ede9fe; box-shadow:0 0 28px -8px rgba(139,92,246,.7), inset 0 1px 0 rgba(255,255,255,.18); }
+  .pill-vb:hover { background:rgba(139,92,246,.22); }
+  .pill-call { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.18); }
+  .pill-call:hover { background:rgba(255,255,255,.11); }
+
+  /* Scroll-driven car lane */
+  #lane { position:fixed; top:0; bottom:0; right:6px; width:28px; z-index:30; pointer-events:none; }
+  #rail { position:absolute; left:50%; top:0; bottom:0; width:1px; transform:translateX(-50%);
+          background:linear-gradient(to bottom, transparent, rgba(2,132,199,.55) 15%, rgba(203,213,225,.35) 85%, transparent);
+          box-shadow:0 0 14px rgba(2,132,199,.6); }
+  #car { position:absolute; left:0; top:0; width:100%; will-change:transform; opacity:.75; }
+  #car svg { display:block; width:100%; height:auto; transition:transform .5s ease; filter:drop-shadow(0 0 10px rgba(2,132,199,.55)); }
+  #car.up svg { transform:rotate(180deg); }
+  @media (min-width:640px) { #lane { right:22px; width:44px; } #car { opacity:1; } }
+  @media (prefers-reduced-motion: reduce) { #lane { display:none; } .glass-card.is-scan::after { animation:none; } html { scroll-behavior:auto !important; } }
+
+  .wrap { margin-inline:auto; max-width:72rem; padding-left:1.25rem; padding-right:3.25rem; }
+  @media (min-width:640px) { .wrap { padding-left:2rem; padding-right:5rem; } }
+  @media (min-width:1280px) { .wrap { padding-right:2rem; } }
+  section[id] { scroll-margin-top:6rem; }
+  dialog { background:rgba(24,24,27,.7); color:#e4e4e7; }
+  dialog::backdrop { background:rgba(0,0,0,.6); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  .map-dark { filter:grayscale(1) invert(.92) contrast(.9) hue-rotate(180deg); }
+</style>
+</head>
+<body class="font-sans antialiased selection:bg-sky-500/40">
+
+<!-- Ambient glow -->
+<div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+  <div class="absolute -top-40 -left-32 h-[34rem] w-[34rem] rounded-full bg-[#0284C7] opacity-25 blur-[140px]"></div>
+  <div class="absolute top-1/3 -right-40 h-[30rem] w-[30rem] rounded-full bg-slate-300 opacity-[.08] blur-[140px]"></div>
+  <div class="absolute -bottom-40 left-1/4 h-[30rem] w-[30rem] rounded-full bg-[#0284C7] opacity-[.14] blur-[150px]"></div>
+</div>
+
+<!-- Car lane -->
+<div id="lane" aria-hidden="true">
+  <div id="rail"></div>
+  <div id="car">
+    <svg viewBox="0 0 60 120" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round">
+      <rect x="1.5" y="22" width="6" height="18" rx="2.5" fill="#0b0b0e"/>
+      <rect x="52.5" y="22" width="6" height="18" rx="2.5" fill="#0b0b0e"/>
+      <rect x="1.5" y="82" width="6" height="18" rx="2.5" fill="#0b0b0e"/>
+      <rect x="52.5" y="82" width="6" height="18" rx="2.5" fill="#0b0b0e"/>
+      <rect x="7" y="4" width="46" height="112" rx="20" fill="#14161b"/>
+      <path d="M15 84h30l-3 14H18z" fill="rgba(56,189,248,.18)"/>
+      <path d="M16 40h28l-2-10H18z" fill="rgba(56,189,248,.1)"/>
+      <rect x="13" y="42" width="34" height="40" rx="10" fill="rgba(255,255,255,.05)"/>
+      <path d="M30 6v22M30 100v14" stroke-opacity=".25"/>
+      <rect x="11" y="108" width="9" height="3.5" rx="1.5" fill="#bae6fd" stroke="none"/>
+      <rect x="40" y="108" width="9" height="3.5" rx="1.5" fill="#bae6fd" stroke="none"/>
+      <rect x="11" y="7" width="9" height="3" rx="1.5" fill="#ef4444" stroke="none"/>
+      <rect x="40" y="7" width="9" height="3" rx="1.5" fill="#ef4444" stroke="none"/>
+    </svg>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="fixed inset-x-0 top-4 z-50 px-4">
+  <div class="glass mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full pl-5 pr-2 sm:mr-auto sm:ml-auto">
+    <a href="#top" class="text-base font-semibold tracking-wide">СТО ВАН</a>
+    <nav class="hidden items-center gap-7 text-sm text-zinc-400 md:flex" aria-label="Навігація">
+      <a href="#services" class="hover:text-white">Послуги</a>
+      <a href="#advantages" class="hover:text-white">Переваги</a>
+      <a href="#reviews" class="hover:text-white">Відгуки</a>
+      <a href="#contact" class="hover:text-white">Контакти</a>
+    </nav>
+    <div class="flex items-center gap-2">
+      <a href="https://t.me/+380633444443" target="_blank" rel="noopener" class="pill pill-tg h-10 px-3.5 text-sm" aria-label="Telegram">
+        <i data-lucide="send" class="h-4 w-4"></i><span class="hidden sm:inline">Telegram</span><i data-lucide="arrow-up-right" class="hidden h-4 w-4 sm:inline"></i>
+      </a>
+      <a href="viber://chat?number=%2B380633444443" class="pill pill-vb h-10 px-3.5 text-sm" aria-label="Viber">
+        <i data-lucide="message-circle" class="h-4 w-4"></i><span class="hidden sm:inline">Viber</span><i data-lucide="arrow-up-right" class="hidden h-4 w-4 sm:inline"></i>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="pt-36 pb-24 sm:pt-44 sm:pb-32">
+    <div class="wrap">
+      <div class="glass mb-8 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs text-zinc-300 sm:text-sm">
+        <i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i>
+        185+ відгуків на Google • Київ, Березняки
+      </div>
+      <h1 class="max-w-4xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
+        Ідеальне потрапляння в колір. Рихтування та ремонт ходової.
+      </h1>
+      <p class="mt-6 max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+        Надішліть фото пошкоджень у Telegram або Viber — оцінимо вартість ремонту за 15 хвилин.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href="https://t.me/+380633444443" target="_blank" rel="noopener" class="pill pill-tg px-6 py-3.5">
+          <i data-lucide="send" class="h-4 w-4"></i> Написати в Telegram <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+        </a>
+        <a href="viber://chat?number=%2B380633444443" class="pill pill-vb px-6 py-3.5">
+          <i data-lucide="message-circle" class="h-4 w-4"></i> Написати в Viber <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+        </a>
+        <a href="tel:+380633444443" class="pill pill-call px-6 py-3.5">
+          <i data-lucide="phone" class="h-4 w-4"></i> +380 63 344 4443
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services" class="pb-24 sm:pb-32">
+    <div class="wrap">
+      <h2 class="mb-3 text-3xl font-semibold tracking-tight sm:text-4xl">Наші послуги</h2>
+      <p class="mb-10 max-w-xl text-zinc-400">Кузовні та слюсарні роботи в одному місці.</p>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        <article class="glass glass-card p-7 sm:col-span-2 lg:col-span-4" data-scan>
+          <i data-lucide="spray-can" class="mb-8 h-6 w-6 text-sky-400"></i>
+          <h3 class="mb-2 text-xl font-semibold">Локальне та повне фарбування</h3>
+          <p class="max-w-md text-sm leading-relaxed text-zinc-400">Професійна камера, точний підбір кольору під заводське покриття.</p>
+        </article>
+        <article class="glass glass-card p-7 lg:col-span-2" data-scan>
+          <i data-lucide="hammer" class="mb-8 h-6 w-6 text-sky-400"></i>
+          <h3 class="mb-2 text-xl font-semibold">Рихтування та геометрія кузова</h3>
+          <p class="text-sm leading-relaxed text-zinc-400">Відновлення після ДТП та вм’ятин.</p>
+        </article>
+        <article class="glass glass-card p-7 lg:col-span-2" data-scan>
+          <i data-lucide="cog" class="mb-8 h-6 w-6 text-sky-400"></i>
+          <h3 class="mb-2 text-xl font-semibold">Діагностика та ремонт ходової</h3>
+          <p class="text-sm leading-relaxed text-zinc-400">Підвіска, амортизатори, рульове керування.</p>
+        </article>
+        <article class="glass glass-card p-7 lg:col-span-2" data-scan>
+          <i data-lucide="disc-3" class="mb-8 h-6 w-6 text-sky-400"></i>
+          <h3 class="mb-2 text-xl font-semibold">Заміна гальмівної системи</h3>
+          <p class="text-sm leading-relaxed text-zinc-400">Диски, колодки, супорти.</p>
+        </article>
+        <article class="glass glass-card p-7 sm:col-span-2 lg:col-span-2" data-scan>
+          <i data-lucide="droplets" class="mb-8 h-6 w-6 text-sky-400"></i>
+          <h3 class="mb-2 text-xl font-semibold">Планове ТО</h3>
+          <p class="text-sm leading-relaxed text-zinc-400">Заміна мастил, фільтрів та витратних матеріалів.</p>
+        </article>
+        <article class="glass glass-card p-7 sm:col-span-2 lg:col-span-6" data-scan>
+          <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
+            <i data-lucide="car-front" class="h-6 w-6 shrink-0 text-sky-400"></i>
+            <div>
+              <h3 class="mb-2 text-xl font-semibold">Ремонт і заміна кузовних деталей, вихлопної системи</h3>
+              <p class="text-sm leading-relaxed text-zinc-400">Підберемо та встановимо деталі, погодимо кошторис до початку робіт.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Advantages -->
+  <section id="advantages" class="pb-24 sm:pb-32">
+    <div class="wrap">
+      <h2 class="mb-10 text-3xl font-semibold tracking-tight sm:text-4xl">Чому обирають СТО ВАН</h2>
+      <div class="grid gap-4 md:grid-cols-3">
+        <article class="glass glass-card p-7" data-scan>
+          <i data-lucide="badge-check" class="mb-8 h-6 w-6 text-sky-400"></i>
+          <h3 class="mb-2 text-xl font-semibold">100% потрапляння в колір</h3>
+          <p class="text-sm leading-relaxed text-zinc-400">Головна перевага за відгуками клієнтів: пофарбована деталь не відрізняється від решти кузова.</p>
+        </article>
+        <article class="glass glass-card p-7" data-scan>
+          <i data-lucide="receipt" class="mb-8 h-6 w-6 text-sky-400"></i>
+          <h3 class="mb-2 text-xl font-semibold">Адекватні та чесні ціни</h3>
+          <p class="text-sm leading-relaxed text-zinc-400">Погоджуємо кошторис до початку робіт, без прихованих доплат.</p>
+        </article>
+        <article class="glass glass-card p-7" data-scan>
+          <i data-lucide="camera" class="mb-8 h-6 w-6 text-sky-400"></i>
+          <h3 class="mb-2 text-xl font-semibold">Оцінка по фото у месенджерах</h3>
+          <p class="text-sm leading-relaxed text-zinc-400">Зручно через Telegram або Viber, без зайвих поїздок.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews -->
+  <section id="reviews" class="pb-24 sm:pb-32">
+    <div class="wrap">
+      <div class="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">Відгуки водіїв</h2>
+        <p class="text-sm text-zinc-400">185+ відгуків на Google Картах • 98% оцінок «Відмінно»</p>
+      </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        <figure class="glass glass-card flex flex-col p-7" data-scan>
+          <div class="mb-4 flex gap-0.5" aria-label="5 зірок з 5">
+            <i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i><i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i><i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i><i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i><i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i>
+          </div>
+          <blockquote class="flex-1 text-sm leading-relaxed text-zinc-300">Пофарбували крило й бампер за два дні, як і обіцяли. Колір влучили так, що межі не знайти навіть на сонці.</blockquote>
+          <figcaption class="mt-5 text-sm font-semibold">Михайло</figcaption>
+        </figure>
+        <figure class="glass glass-card flex flex-col p-7" data-scan>
+          <div class="mb-4 flex gap-0.5" aria-label="5 зірок з 5">
+            <i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i><i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i><i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i><i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i><i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i>
+          </div>
+          <blockquote class="flex-1 text-sm leading-relaxed text-zinc-300">Скинув фото в Telegram і за 15 хвилин отримав ціну. На місці вона не змінилась, що в сервісах буває рідко.</blockquote>
+          <figcaption class="mt-5 text-sm font-semibold">Олександр</figcaption>
+        </figure>
+        <figure class="glass glass-card flex flex-col p-7" data-scan>
+          <div class="mb-4 flex gap-0.5" aria-label="5 зірок з 5">
+            <i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i><i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i><i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i><i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i><i data-lucide="star" class="h-4 w-4 fill-amber-400 text-amber-400"></i>
+          </div>
+          <blockquote class="flex-1 text-sm leading-relaxed text-zinc-300">Приїхав із шумом у підвісці. Замінили лише те, що справді було зношене, зайвого не пропонували. Чесні ціни.</blockquote>
+          <figcaption class="mt-5 text-sm font-semibold">Дмитро</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contacts -->
+  <section id="contact" class="pb-24 sm:pb-32">
+    <div class="wrap">
+      <h2 class="mb-10 text-3xl font-semibold tracking-tight sm:text-4xl">Контакти та як доїхати</h2>
+      <div class="grid gap-4 lg:grid-cols-2">
+        <div class="glass glass-card p-7 sm:p-8" data-scan>
+          <ul class="mb-8 space-y-5 text-sm sm:text-base">
+            <li class="flex gap-3"><i data-lucide="map-pin" class="mt-0.5 h-5 w-5 shrink-0 text-sky-400"></i>
+              <span class="text-zinc-300">вул. Гліба Бабіча (Канальна), 2/10, Дарницький район (Березняки), Київ, 02000</span></li>
+            <li class="flex gap-3"><i data-lucide="clock" class="mt-0.5 h-5 w-5 shrink-0 text-sky-400"></i>
+              <span class="text-zinc-300">Пн – Пт: 09:00 – 18:00<br />Сб – Нд: вихідні</span></li>
+          </ul>
+          <div class="flex flex-col gap-3">
+            <a href="tel:+380633444443" class="pill pill-call px-6 py-3.5"><i data-lucide="phone" class="h-4 w-4"></i> +380 63 344 4443 <i data-lucide="arrow-up-right" class="h-4 w-4"></i></a>
+            <a href="https://t.me/+380633444443" target="_blank" rel="noopener" class="pill pill-tg px-6 py-3.5"><i data-lucide="send" class="h-4 w-4"></i> Telegram <i data-lucide="arrow-up-right" class="h-4 w-4"></i></a>
+            <a href="viber://chat?number=%2B380633444443" class="pill pill-vb px-6 py-3.5"><i data-lucide="message-circle" class="h-4 w-4"></i> Viber <i data-lucide="arrow-up-right" class="h-4 w-4"></i></a>
+          </div>
+        </div>
+        <div class="glass glass-card min-h-[22rem] p-2" data-scan>
+          <iframe class="map-dark h-full min-h-[21rem] w-full rounded-[1.1rem]" title="СТО ВАН на карті" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+            src="https://maps.google.com/maps?q=50.4177319,30.601897&hl=uk&z=16&output=embed"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer class="border-t border-white/10 py-8">
+  <div class="wrap flex flex-col gap-3 text-sm text-zinc-500 sm:flex-row sm:justify-between">
+    <p>© СТО ВАН Київ • Березняки</p>
+    <button type="button" id="privacy-open" class="text-left underline decoration-white/20 underline-offset-4 hover:text-zinc-300">Політика конфіденційності</button>
+  </div>
+</footer>
+
+<!-- Privacy modal -->
+<dialog id="privacy" class="glass m-auto w-[min(92vw,34rem)] rounded-3xl p-0">
+  <div class="p-7 sm:p-8">
+    <div class="mb-4 flex items-start justify-between gap-4">
+      <h2 class="text-xl font-semibold text-white">Політика конфіденційності</h2>
+      <button type="button" id="privacy-close" class="pill pill-call h-9 w-9 shrink-0" aria-label="Закрити"><i data-lucide="x" class="h-4 w-4"></i></button>
+    </div>
+    <div class="space-y-3 text-sm leading-relaxed text-zinc-400">
+      <p>Сайт не збирає персональних даних і не використовує форм реєстрації.</p>
+      <p>Коли ви пишете нам у Telegram, Viber або телефонуєте, ми отримуємо лише ті дані, які ви надсилаєте самі (номер телефону, фото авто, повідомлення). Ми використовуємо їх тільки для оцінки та виконання ремонту і не передаємо третім особам.</p>
+      <p>Карта на сторінці завантажується з Google Maps і підпадає під політику Google. Щоб видалити ваші дані, напишіть нам у будь-який месенджер.</p>
+    </div>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script>
+  lucide.createIcons();
+
+  // Modal
+  const dlg = document.getElementById('privacy');
+  document.getElementById('privacy-open').addEventListener('click', () => dlg.showModal());
+  document.getElementById('privacy-close').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+  // Scroll-driven car + paint scan
+  const car = document.getElementById('car');
+  const cards = [...document.querySelectorAll('[data-scan]')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lastY = scrollY, ticking = false;
+
+  function update() {
+    ticking = false;
+    const vh = innerHeight, h = car.offsetHeight, pad = 84;
+    const max = Math.max(1, document.documentElement.scrollHeight - vh);
+    const p = Math.min(1, Math.max(0, scrollY / max));
+    const top = pad + p * (vh - pad - 24 - h);
+    car.style.transform = 'translate3d(0,' + top + 'px,0)';
+    if (Math.abs(scrollY - lastY) > 2) { car.classList.toggle('up', scrollY < lastY); lastY = scrollY; }
+    if (reduce) return;
+    const carY = top + h / 2;
+    for (const c of cards) {
+      const r = c.getBoundingClientRect();
+      const inside = carY > r.top && carY < r.bottom;
+      if (inside && !c.classList.contains('is-scan')) c.classList.add('is-scan');
+      else if (!inside && c.classList.contains('is-scan')) c.classList.remove('is-scan');
+    }
+  }
+  function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  addEventListener('scroll', req, { passive: true });
+  addEventListener('resize', req);
+  update();
+</script>
+</body>
+</html>
